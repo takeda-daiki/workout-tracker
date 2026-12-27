@@ -1,0 +1,20 @@
+{
+  "name": "筋トレPR — 2段階ボリューム記録",
+  "short_name": "筋トレPR",
+  "description": "1セット最大ボリュームと総ボリュームの2段階PR挑戦でワクワクする個人用筋トレPWA",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f8",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

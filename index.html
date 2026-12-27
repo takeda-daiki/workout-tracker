@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="筋トレPR" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>筋トレPR — 2段階ボリューム記録</title>
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen active" aria-label="ホーム">
+      <header class="app-header">
+        <div>
+          <h1>筋トレPR</h1>
+          <p class="subtitle">1セット最大 → トータル更新の2段階チャレンジ</p>
+        </div>
+        <div id="syncDot" class="sync-badge" title="同期状態">端末保存</div>
+      </header>
+
+      <div class="date-bar">
+        <button id="datePrev" class="icon-pill" type="button" aria-label="前の日">‹</button>
+        <label class="date-center" for="selectedDate">
+          <span id="dateDisplayText" class="date-display" aria-hidden="true"></span>
+          <input id="selectedDate" class="date-native" type="date" aria-label="日付を選択" />
+        </label>
+        <button id="dateNext" class="icon-pill" type="button" aria-label="次の日">›</button>
+        <button id="dateToday" class="btn-chip" type="button">今日</button>
+      </div>
+
+      <!-- Today Summary -->
+      <div id="todaySummaryCard" class="card hero-summary"></div>
+
+      <!-- Fun Cumulative Volume Milestone Card -->
+      <div id="milestoneCard" class="card milestone-card"></div>
+
+      <!-- Muscle Recovery Dashboard -->
+      <div class="card">
+        <div class="card-head">
+          <h2>部位リカバリー</h2>
+          <span class="card-hint">タップで種目へ</span>
+        </div>
+        <div id="recoveryGrid" class="recovery-grid"></div>
+      </div>
+
+      <!-- Today's Exercises Quick List -->
+      <div class="card">
+        <div class="card-head">
+          <h2 id="todayLogHeading">今日のトレーニング</h2>
+          <button id="goExercisesBtn" class="btn-chip accent" type="button">＋ 記録する</button>
+        </div>
+        <div id="todayExerciseList" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- EXERCISES SCREEN -->
+    <section id="exercisesScreen" class="screen" aria-label="種目一覧">
+      <header class="app-header">
+        <div>
+          <h1>種目を選ぶ</h1>
+          <p id="exercisesDateSub" class="subtitle"></p>
+        </div>
+        <button id="openAddExerciseModal" class="btn primary compact" type="button">＋ 種目</button>
+      </header>
+
+      <div id="muscleFilterBar" class="filter-bar" role="tablist" aria-label="部位フィルター"></div>
+      <div id="exerciseList" class="stack-list"></div>
+    </section>
+
+    <!-- EXERCISE RECORDING & 2-STAGE PR CHALLENGE SCREEN -->
+    <section id="exerciseScreen" class="screen" aria-label="種目記録">
+      <div class="toolbar">
+        <button id="exerciseBack" class="btn ghost compact" type="button">← 種目</button>
+        <div class="toolbar-title">
+          <h2 id="exerciseTitle"></h2>
+          <span id="exerciseMeta" class="toolbar-sub"></span>
+        </div>
+        <button id="openEditExerciseModal" class="btn ghost compact" type="button">編集</button>
+      </div>
+
+      <!-- 2-Stage PR Challenge Pop / Banner -->
+      <div id="prChallengeCard" class="pr-challenge" aria-live="polite"></div>
+
+      <!-- Sets Input Card -->
+      <div class="card">
+        <div class="card-head">
+          <h3 id="setsCardTitle">セット記録</h3>
+          <span id="autoSaveBadge" class="save-badge">自動保存</span>
+        </div>
+        <div id="setHeader" class="set-header"></div>
+        <div id="setsContainer" class="sets-container"></div>
+        <div class="set-footer-actions">
+          <button id="addSetBtn" class="btn secondary full" type="button">＋ セットを追加</button>
+        </div>
+        <div class="live-metrics">
+          <div class="metric-tile">
+            <span id="metricSingleLabel">1セット最大</span>
+            <b id="metricSingleValue">0</b>
+          </div>
+          <div class="metric-tile">
+            <span id="metricTotalLabel">全セット合計</span>
+            <b id="metricTotalValue">0</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Volume Charts -->
+      <div class="card">
+        <div class="card-head">
+          <h3>ボリューム推移</h3>
+          <div id="chartPeriodTabs" class="segmented"></div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-title-row">
+            <h4 id="singleChartTitle">最大セットボリューム</h4>
+            <span id="singleChartPrChip" class="pr-chip" hidden></span>
+          </div>
+          <div id="singleChartInspector" class="chart-inspector"></div>
+          <div id="singleChartMount" class="chart-mount"></div>
+        </div>
+
+        <div class="chart-divider"></div>
+
+        <div class="chart-section">
+          <div class="chart-title-row">
+            <h4 id="totalChartTitle">総ボリューム</h4>
+            <span id="totalChartPrChip" class="pr-chip" hidden></span>
+          </div>
+          <div id="totalChartInspector" class="chart-inspector"></div>
+          <div id="totalChartMount" class="chart-mount"></div>
+        </div>
+      </div>
+
+      <!-- Recent 5 Sessions Compact Table -->
+      <div class="card">
+        <div class="card-head">
+          <h3>直近5回の記録</h3>
+        </div>
+        <div id="recentHistoryMount"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="settingsScreen" class="screen" aria-label="設定">
+      <header class="app-header">
+        <div>
+          <h1>設定・同期</h1>
+          <p class="subtitle">GitHub Private Gist で無料クラウド同期</p>
+        </div>
+      </header>
+
+      <!-- GitHub Gist Sync Card -->
+      <div class="card">
+        <div class="card-head">
+          <h2>GitHub Private Gist 同期</h2>
+          <span id="gistStatusBadge" class="status-pill">未接続</span>
+        </div>
+        <p class="help">
+          Supabaseの代わりに、あなた専用の非公開GitHub Gistへ自動バックアップします。完全無料・放置による停止なしで、スマホとPCのどちらからでも同じデータを同期できます。
+        </p>
+
+        <div class="field">
+          <label for="gistTokenInput">GitHub Personal Access Token（gist権限）</label>
+          <input id="gistTokenInput" type="password" autocomplete="off" placeholder="ghp_... または github_pat_..." />
+        </div>
+
+        <div class="field">
+          <label for="gistIdInput">Gist ID（空欄のまま自動作成・自動検出）</label>
+          <input id="gistIdInput" type="text" autocomplete="off" placeholder="初回接続時は空欄のままでOK" />
+        </div>
+
+        <div id="gistLastSyncRow" class="meta-line" hidden>
+          最終同期：<span id="gistLastSyncText">-</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="gistConnectBtn" class="btn primary" type="button">接続して同期</button>
+          <button id="gistPullBtn" class="btn secondary" type="button" hidden>クラウドから復元</button>
+        </div>
+        <div class="btn-row" id="gistConnectedActions" hidden style="margin-top:8px">
+          <button id="gistPushBtn" class="btn secondary" type="button">今すぐ保存</button>
+          <button id="gistDisconnectBtn" class="btn danger-outline" type="button">接続解除</button>
+        </div>
+
+        <details class="guide-box">
+          <summary>3分でできる！トークンの取得手順</summary>
+          <ol>
+            <li>GitHubにログインし、<b>Settings → Developer settings → Personal access tokens → Tokens (classic)</b> を開く</li>
+            <li><b>Generate new token (classic)</b> を押し、Noteに「workout-tracker」と入力</li>
+            <li>Expiration（期限）を選び、チェック項目は <b>gist</b> だけにチェックを入れる</li>
+            <li>生成された <code>ghp_...</code> をコピーして上の欄に貼り付け、「接続して同期」を押す</li>
+          </ol>
+          <p class="help">※ トークンはこの端末のブラウザ内にのみ保存され、GitHub API以外には送信されません。</p>
+        </details>
+      </div>
+
+      <!-- JSON Backup Card -->
+      <div class="card">
+        <div class="card-head">
+          <h2>JSONバックアップ（端末ファイル）</h2>
+        </div>
+        <p class="help">非常用として全記録を1つのJSONファイルに書き出し・復元できます。</p>
+        <div class="btn-row">
+          <button id="exportJsonBtn" class="btn secondary" type="button">JSONを書き出す</button>
+          <button id="importJsonBtn" class="btn secondary" type="button">JSONから復元</button>
+        </div>
+        <input id="importJsonFile" type="file" accept="application/json,.json" hidden />
+      </div>
+
+      <!-- App Stats & Reset -->
+      <div class="card">
+        <div class="card-head">
+          <h2>データ管理</h2>
+        </div>
+        <div id="settingsStats" class="meta-line"></div>
+        <div class="btn-row" style="margin-top:12px">
+          <button id="resetAllDataBtn" class="btn danger-outline" type="button">この端末の記録をすべて初期化</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADD / EDIT EXERCISE MODAL -->
+  <div id="exerciseModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="exerciseModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="exerciseModalTitle">種目を追加</h3>
+        <button id="closeExerciseModal" class="icon-pill small" type="button" aria-label="閉じる">×</button>
+      </div>
+      <div class="field">
+        <label for="modalExerciseName">種目名</label>
+        <input id="modalExerciseName" type="text" maxlength="50" placeholder="例：ベンチプレス" />
+      </div>
+      <div class="field">
+        <label for="modalExerciseType">種類</label>
+        <select id="modalExerciseType">
+          <option value="weighted">重量種目（kg × 回数）</option>
+          <option value="bodyweight">自重種目（回数）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="modalExerciseMuscle">部位</label>
+        <select id="modalExerciseMuscle">
+          <option value="胸">胸</option>
+          <option value="背中">背中</option>
+          <option value="肩">肩</option>
+          <option value="腕">腕</option>
+          <option value="脚">脚</option>
+          <option value="腹">腹</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button id="deleteExerciseBtn" class="btn danger-outline" type="button" hidden>この種目を削除</button>
+        <button id="saveExerciseModalBtn" class="btn primary" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR CELEBRATION POPUP -->
+  <div id="prPopOverlay" class="pr-pop-overlay" hidden role="status" aria-live="assertive">
+    <div class="pr-pop-card">
+      <div id="prPopIcon" class="pr-pop-icon">🏆</div>
+      <div id="prPopTag" class="pr-pop-tag">NEW PERSONAL RECORD!</div>
+      <h3 id="prPopTitle" class="pr-pop-title">自己ベスト更新！</h3>
+      <p id="prPopDetail" class="pr-pop-detail"></p>
+      <p id="prPopNext" class="pr-pop-next"></p>
+      <button id="prPopClose" class="btn primary full" type="button">よし、次へ！</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <div class="bottom-nav-inner">
+      <button id="navHome" class="nav-btn active" type="button">
+        <span class="nav-icon">🏠</span>
+        <span>ホーム</span>
+      </button>
+      <button id="navExercises" class="nav-btn" type="button">
+        <span class="nav-icon">💪</span>
+        <span>種目</span>
+      </button>
+      <button id="navSettings" class="nav-btn" type="button">
+        <span class="nav-icon">⚙️</span>
+        <span>設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=2"></script>
+</body>
+</html>
